@@ -101,7 +101,7 @@
             margin-top: 2px;
         }
 
-        /* Print Stylesheet Presisi 1 Lembar A4 */
+        /* Print Stylesheet Presisi 1 Lembar A4 (Berfungsi baik dari Halaman Bukti maupun Modal Admin) */
         @media print {
             @page {
                 size: A4 portrait;
@@ -119,14 +119,20 @@
             body * {
                 visibility: hidden;
             }
-            #printable-card, #printable-card * {
-                visibility: visible;
+            #view-bukti, #printable-card, #printable-card * {
+                visibility: visible !important;
+            }
+            #view-bukti {
+                display: block !important;
+                position: static !important;
+                padding: 0 !important;
+                margin: 0 !important;
             }
             #printable-card {
-                position: absolute;
-                left: 0;
-                top: 0;
-                right: 0;
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                right: 0 !important;
                 width: 100% !important;
                 max-width: 100% !important;
                 box-sizing: border-box !important;
@@ -134,6 +140,8 @@
                 box-shadow: none !important;
                 border: 1.5px solid #065f46 !important;
                 border-radius: 6px !important;
+                background: #FFFFFF !important;
+                z-index: 999999 !important;
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
@@ -2213,10 +2221,17 @@
             }
 
             const adminModal = document.getElementById('adminDashboardModal');
-            if (adminModal) adminModal.style.display = 'none';
+            const isFromAdmin = adminModal && adminModal.style.display === 'block';
 
-            switchView('bukti');
-            showToast('Kartu Bukti Pendaftaran siap dicetak. Klik "Cetak Bukti Pendaftaran".', 'success');
+            if (isFromAdmin) {
+                // Tetap pertahankan dashboard panitia terbuka, isi kartu di latar belakang, lalu langsung cetak
+                setTimeout(() => {
+                    window.print();
+                }, 350);
+            } else {
+                switchView('bukti');
+                showToast('Kartu Bukti Pendaftaran siap dicetak. Klik "Cetak Bukti Pendaftaran".', 'success');
+            }
         }
 
         // -------------------------------------------------------------------
