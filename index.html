@@ -695,7 +695,7 @@
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-5">
-                        <div class="sm:col-span-2">
+                        <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama SD / MI Asal <span class="text-red-500">*</span></label>
                             <input type="text" id="sekolah_asal" name="sekolah_asal" placeholder="Contoh: MIN 1 Bojonegoro / SDN Padangan 1" required oninput="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
                         </div>
@@ -703,15 +703,6 @@
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">NPSN Sekolah Asal (8 Digit) <span class="text-red-500">*</span></label>
                             <input type="text" id="npsn" name="npsn" maxlength="8" placeholder="Contoh: 20541234" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); saveDraft();" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Sekolah Asal <span class="text-red-500">*</span></label>
-                            <select id="status_sekolah" name="status_sekolah" required onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
-                                <option value="">-- Pilih Status Sekolah --</option>
-                                <option value="Negeri">Negeri</option>
-                                <option value="Swasta">Swasta</option>
-                            </select>
                         </div>
                     </div>
 
@@ -1720,7 +1711,7 @@
                 'jalur', 'nisn', 'nik', 'nama_siswa', 'tempat_lahir', 'tanggal_lahir',
                 'jenis_kelamin', 'alamat_jalan', 'desa', 'kecamatan', 'kabupaten',
                 'nama_ayah', 'pekerjaan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'no_wa',
-                'sekolah_asal', 'npsn', 'status_sekolah'
+                'sekolah_asal', 'npsn'
             ];
 
             const draftData = {};
@@ -1834,8 +1825,7 @@
 
             const sekolahAsal = document.getElementById('sekolah_asal').value.trim();
             const npsnSekolah = document.getElementById('npsn').value.trim();
-            const statusSekolah = document.getElementById('status_sekolah').value;
-
+            
             const now = new Date();
             const waktuDaftar = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) + ', ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
             const tglFormatted = new Date(tglLahirRaw).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
@@ -1851,7 +1841,7 @@
                 document.getElementById('bukti-nisn').textContent = `${nisn} / ${nik}`;
                 document.getElementById('bukti-ttl').textContent = `${tempatLahir}, ${tglFormatted}`;
                 document.getElementById('bukti-alamat').textContent = alamatLengkap;
-                document.getElementById('bukti-sekolah').textContent = `${sekolahAsal} (${statusSekolah})`;
+                document.getElementById('bukti-sekolah').textContent = sekolahAsal;
                 document.getElementById('bukti-ortu').textContent = `Ayah: ${namaAyah} / Ibu: ${namaIbu} (WA: ${noWa})`;
                 document.getElementById('bukti-waktu').textContent = waktuDaftar;
                 
@@ -1880,7 +1870,7 @@
                     jenis_kelamin: jenisKelamin,
                     ttl: `${tempatLahir}, ${tglFormatted}`,
                     alamat: alamatLengkap,
-                    sekolah: `${sekolahAsal} (${statusSekolah})`,
+                    sekolah: sekolahAsal 
                     ortu: `Ayah: ${namaAyah} / Ibu: ${namaIbu} (WA: ${noWa})`,
                     jalur: jalur,
                     fotoDataUrl: fotoDataUrl,
