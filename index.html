@@ -2307,7 +2307,7 @@
                             <div style="display:flex; gap:4px; flex-wrap:wrap;">
                                 <button type="button" onclick="verifikasiBerkas('${siswa.noReg}', '${siswa.nisn}', 'TERVERIFIKASI')" style="padding:4px 8px; background:#059669; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">✅ Valid</button>
                                 <button type="button" onclick="verifikasiBerkas('${siswa.noReg}', '${siswa.nisn}', 'PERLU PERBAIKAN')" style="padding:4px 8px; background:#d97706; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">⚠️ Revisi</button>
-                                <button type="button" onclick="cetakUlangBukti('${lookupKey}')" style="padding:4px 8px; background:#1d4ed8; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">🖨️ Cetak Bukti</button>
+                                <button type="button" onclick="cetakUlangBukti('${lookupKey}')" style="padding:4px 8px; background:#1d4ed8; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">🖨️ Cetak Bukti <button type="button" onclick="bukaGantiBerkasAdmin('${siswa.noReg}', '${siswa.nisn}', '${siswa.nama_siswa.replace(/'/g, "\\'")}')" style="padding:4px 8px; background:#4f46e5; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">📎 Ganti File</button></button>
                             </div>
                         </td>
                     </tr>
@@ -2326,10 +2326,90 @@
         }
 
         async function verifikasiBerkas(noReg, nisn, statusBaru) {
-            if (!sessionAdminKey) {
-                bukaLoginAdmin();
-                return;
+            async function bukaGantiBerkasAdmin(noReg, nisn, namaSiswa) {
+    if (!sessionAdminKey) {
+        bukaLoginAdmin();
+        return;
+    }
+
+    const pilihan = prompt(
+        `Pilih berkas yang ingin diganti untuk ${namaSiswa} (${noReg}):\n` +
+        `Ketik angka 1, 2, 3, atau 4:\n` +
+        `1 = Pas Foto 3x4\n` +
+        `2 = Kartu Keluarga (KK)\n` +
+        `3 = Akta Kelahiran\n` +
+        `4 = Dokumen Pendukung (Undangan/Piagam/Rapor)`
+    );
+    if (!pilihan) return;
+
+    const typeMap = { '1': 'foto', '2': 'kk', '3': 'akta', '4': 'rapor' };
+    const labelMap = { '1': 'Pas Foto 3x4', '2': 'Kartu Keluarga (KK)', '3': 'Akta Kelahiran', '4': 'Dokumen Pendukung' };
+    const docType = typeMap[pilihan.trim()];
+
+    if (!docType) {
+        showToast('Pilihan tidak valid. Ketik angka 1, 2, 3, atau 4.', 'warning');
+        return;
+    }
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = docType === 'foto' ? 'image/jpeg,image/png,image/webp' : 'image/jpeg,image/png,image/webp,application/pdf';
+
+    fileInput.onchange = async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        showToast(`Mengunggah pengganti ${labelMap[pilihan.trim()]}...`, 'info');
+
+        try {
+            let filePayload;
+            if (file.type.startsWith('image/')) {
+                const compressed = await compressImageFile(file, docType === 'foto' ? 600 : 1400, 0.78);
+                filePayload = {
+                    name: file.name.replace(/\.[^/.]+$/, '') + '.jpg',
+                    mimeType: compressed.mimeType,
+                    base64: compressed.base64
+                };
+            } else {
+                const base64Str = await new Promise((resolve, reject) => {
+                    const r = new FileReader();
+                    r.onload = e => resolve(e.target.result.split(',')[1]);
+                    r.onerror = reject;
+                    r.readAsDataURL(file);
+                });
+                filePayload = {
+                    name: file.name,
+                    mimeType: file.type,
+                    base64: base64Str
+                };
             }
+
+            const res = await fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                    action: 'replaceFile',
+                    adminKey: sessionAdminKey,
+                    noReg: noReg,
+                    nisn: nisn,
+                    docType: docType,
+                    file: filePayload
+                })
+            });
+            const json = await res.json();
+
+            if (json.status === 'success') {
+                showToast(`${labelMap[pilihan.trim()]} berhasil diperbarui!`, 'success');
+                loadAdminDataFromSheet();
+            } else {
+                showToast(json.message || 'Gagal mengganti berkas.', 'error');
+            }
+        } catch (err) {
+            showToast('Terjadi kesalahan: ' + err.message, 'error');
+        }
+    };
+
+    fileInput.click();
+}
 
             let catatan = '';
             if (statusBaru === 'PERLU PERBAIKAN') {
