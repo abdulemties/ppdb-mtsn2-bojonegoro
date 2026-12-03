@@ -46,7 +46,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- QR Code Generator -->
-    <script src="[https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js)"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -2398,6 +2398,14 @@
             loadDraft();
             loadSubmittedRecordsFromStorage();
             syncQuotaFromSpreadsheet();
+
+            // Otomatis buka halaman Cek Status jika dibuka dari hasil scan QR Code
+            const urlParams = new URLSearchParams(window.location.search);
+            const scannedQuery = urlParams.get('cek');
+            if (scannedQuery) {
+                switchView('cek-status');
+                simulateStatusLookup(scannedQuery);
+            }
         });
     </script>
 </body>
