@@ -101,7 +101,7 @@
             margin-top: 2px;
         }
 
-        /* Print Stylesheet Presisi 1 Lembar A4 (Berfungsi baik dari Halaman Bukti maupun Modal Admin) */
+        /* Print Stylesheet Presisi 1 Lembar A4 (Identik dari Halaman Bukti maupun Dashboard Panitia) */
         @media print {
             @page {
                 size: A4 portrait;
@@ -110,38 +110,49 @@
             html, body {
                 width: 100% !important;
                 height: auto !important;
+                min-height: 0 !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                overflow: visible !important;
                 background-color: #FFFFFF !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            body * {
-                visibility: hidden;
-            }
-            #view-bukti, #printable-card, #printable-card * {
-                visibility: visible !important;
+            /* Sembunyikan seluruh elemen lain termasuk Modal Dashboard Panitia */
+            header,
+            footer,
+            nav,
+            .no-print,
+            #toast-container,
+            #adminDashboardModal,
+            #adminReplaceFileModal,
+            .view-section:not(#view-bukti) {
+                display: none !important;
             }
             #view-bukti {
                 display: block !important;
                 position: static !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #view-bukti > div {
+                max-width: 100% !important;
+                width: 100% !important;
                 padding: 0 !important;
                 margin: 0 !important;
             }
             #printable-card {
-                position: fixed !important;
-                left: 0 !important;
-                top: 0 !important;
-                right: 0 !important;
+                display: block !important;
+                position: static !important;
                 width: 100% !important;
                 max-width: 100% !important;
                 box-sizing: border-box !important;
-                margin: 0 !important;
+                margin: 0 auto !important;
                 box-shadow: none !important;
                 border: 1.5px solid #065f46 !important;
                 border-radius: 6px !important;
                 background: #FFFFFF !important;
-                z-index: 999999 !important;
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
@@ -168,9 +179,6 @@
             #printable-card .h-16,
             #printable-card .sm\:h-20 {
                 height: 56px !important;
-            }
-            .no-print {
-                display: none !important;
             }
         }
     </style>
