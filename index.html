@@ -1115,6 +1115,33 @@
         </div>
     </div>
 
+    <!-- MODAL GANTI BERKAS OLEH ADMIN -->
+    <div id="adminReplaceFileModal" class="no-print" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; border-radius:16px; max-width:420px; width:100%; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.3); font-family:sans-serif;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; font-size:17px; font-weight:800; color:#065f46;">Ganti Berkas Pendaftar</h3>
+                <button type="button" onclick="tutupModalGantiFile()" style="background:none; border:none; font-size:18px; cursor:pointer; color:#6b7280;">✖</button>
+            </div>
+            <p id="replaceFileStudentInfo" style="margin:0 0 16px; font-size:13px; color:#374151; background:#f3f4f6; padding:10px 12px; border-radius:8px;"></p>
+            
+            <label style="display:block; font-size:13px; font-weight:700; color:#1f2937; margin-bottom:6px;">1. Pilih Jenis Berkas yang Diganti:</label>
+            <select id="replaceDocTypeSelect" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; margin-bottom:14px;">
+                <option value="foto">Pas Foto Berwarna 3x4 (JPG/PNG)</option>
+                <option value="kk">Kartu Keluarga / KK (JPG/PNG/PDF)</option>
+                <option value="akta">Akta Kelahiran (JPG/PNG/PDF)</option>
+                <option value="rapor">Dokumen Pendukung / Piagam (JPG/PNG/PDF)</option>
+            </select>
+
+            <label style="display:block; font-size:13px; font-weight:700; color:#1f2937; margin-bottom:6px;">2. Pilih File Pengganti (Maks 5 MB):</label>
+            <input type="file" id="replaceDocFileInput" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%; font-size:13px; margin-bottom:18px;">
+
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="tutupModalGantiFile()" style="padding:9px 14px; background:#e5e7eb; color:#374151; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Batal</button>
+                <button type="button" id="btnSubmitReplaceFile" onclick="prosesUploadGantiBerkas()" style="padding:9px 16px; background:#4f46e5; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;">Unggah Pengganti</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- JAVASCRIPT MURNI (SPA ROUTING, AUTO-SAVE, KUOTA REAL-TIME, & ADMIN)   -->
     <!-- ===================================================================== -->
@@ -1145,6 +1172,7 @@
         const applicantsDatabase = {};
         let totalQuotaCount = 0;
         let adminApplicantCache = [];
+        let selectedApplicantForReplace = null;
 
         // -------------------------------------------------------------------
         // 0. HELPER STATUS, KONVERSI FOTO DRIVE, & SINKRONISASI KUOTA PUBLIK
@@ -1784,7 +1812,7 @@
 
             const finalizeRegistration = (finalNoReg) => {
                 document.getElementById('bukti-no-reg').textContent = finalNoReg;
-                generateBuktiQRCode(finalNoReg, nisn); // <-- PANGGILAN KE-1 (saat baru daftar)
+                generateBuktiQRCode(finalNoReg, nisn);
                 document.getElementById('bukti-jalur').textContent = jalur;
                 document.getElementById('bukti-nama').textContent = `${nama} (${jenisKelamin})`;
                 document.getElementById('bukti-nisn').textContent = `${nisn} / ${nik}`;
@@ -2127,8 +2155,7 @@
                 : ((savedDetail && savedDetail.waktuDaftar) || (siswaLocal && siswaLocal.waktuDaftar) || '-');
 
             document.getElementById('bukti-no-reg').textContent = noReg;
-            generateBuktiQRCode(noReg, nisn); // <-- PANGGILAN KE-2 (saat cetak ulang bukti)
-            document.getElementById('bukti-jalur').textContent = jalur;
+            generateBuktiQRCode(noReg, nisn);
             document.getElementById('bukti-jalur').textContent = jalur;
             document.getElementById('bukti-nama').textContent = `${nama}${jk}`;
             document.getElementById('bukti-nisn').textContent = `${nisn} / ${nik}`;
@@ -2193,7 +2220,7 @@
         }
 
         // -------------------------------------------------------------------
-        // 9. DASHBOARD ADMIN & VERIFIKASI BERKAS 1-KLIK (TEROTORISASI SERVER)
+        // 9. DASHBOARD ADMIN, VERIFIKASI, & GANTI BERKAS (TEROTORISASI SERVER)
         // -------------------------------------------------------------------
         function bukaLoginAdmin() {
             const pass = prompt('Masukkan Password Panitia SPMBM:');
@@ -2307,7 +2334,8 @@
                             <div style="display:flex; gap:4px; flex-wrap:wrap;">
                                 <button type="button" onclick="verifikasiBerkas('${siswa.noReg}', '${siswa.nisn}', 'TERVERIFIKASI')" style="padding:4px 8px; background:#059669; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">✅ Valid</button>
                                 <button type="button" onclick="verifikasiBerkas('${siswa.noReg}', '${siswa.nisn}', 'PERLU PERBAIKAN')" style="padding:4px 8px; background:#d97706; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">⚠️ Revisi</button>
-                                <button type="button" onclick="cetakUlangBukti('${lookupKey}')" style="padding:4px 8px; background:#1d4ed8; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">🖨️ Cetak Bukti <button type="button" onclick="bukaGantiBerkasAdmin('${siswa.noReg}', '${siswa.nisn}', '${siswa.nama_siswa.replace(/'/g, "\\'")}')" style="padding:4px 8px; background:#4f46e5; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">📎 Ganti File</button></button>
+                                <button type="button" onclick="cetakUlangBukti('${lookupKey}')" style="padding:4px 8px; background:#1d4ed8; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">🖨️ Cetak Bukti</button>
+                                <button type="button" onclick="bukaGantiBerkasAdmin(${index})" style="padding:4px 8px; background:#4f46e5; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">📎 Ganti File</button>
                             </div>
                         </td>
                     </tr>
@@ -2325,92 +2353,103 @@
             }
         }
 
-        async function verifikasiBerkas(noReg, nisn, statusBaru) {
-            async function bukaGantiBerkasAdmin(noReg, nisn, namaSiswa) {
-    if (!sessionAdminKey) {
-        bukaLoginAdmin();
-        return;
-    }
-
-    const pilihan = prompt(
-        `Pilih berkas yang ingin diganti untuk ${namaSiswa} (${noReg}):\n` +
-        `Ketik angka 1, 2, 3, atau 4:\n` +
-        `1 = Pas Foto 3x4\n` +
-        `2 = Kartu Keluarga (KK)\n` +
-        `3 = Akta Kelahiran\n` +
-        `4 = Dokumen Pendukung (Undangan/Piagam/Rapor)`
-    );
-    if (!pilihan) return;
-
-    const typeMap = { '1': 'foto', '2': 'kk', '3': 'akta', '4': 'rapor' };
-    const labelMap = { '1': 'Pas Foto 3x4', '2': 'Kartu Keluarga (KK)', '3': 'Akta Kelahiran', '4': 'Dokumen Pendukung' };
-    const docType = typeMap[pilihan.trim()];
-
-    if (!docType) {
-        showToast('Pilihan tidak valid. Ketik angka 1, 2, 3, atau 4.', 'warning');
-        return;
-    }
-
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = docType === 'foto' ? 'image/jpeg,image/png,image/webp' : 'image/jpeg,image/png,image/webp,application/pdf';
-
-    fileInput.onchange = async () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-
-        showToast(`Mengunggah pengganti ${labelMap[pilihan.trim()]}...`, 'info');
-
-        try {
-            let filePayload;
-            if (file.type.startsWith('image/')) {
-                const compressed = await compressImageFile(file, docType === 'foto' ? 600 : 1400, 0.78);
-                filePayload = {
-                    name: file.name.replace(/\.[^/.]+$/, '') + '.jpg',
-                    mimeType: compressed.mimeType,
-                    base64: compressed.base64
-                };
-            } else {
-                const base64Str = await new Promise((resolve, reject) => {
-                    const r = new FileReader();
-                    r.onload = e => resolve(e.target.result.split(',')[1]);
-                    r.onerror = reject;
-                    r.readAsDataURL(file);
-                });
-                filePayload = {
-                    name: file.name,
-                    mimeType: file.type,
-                    base64: base64Str
-                };
+        function bukaGantiBerkasAdmin(rowIndex) {
+            if (!sessionAdminKey) {
+                bukaLoginAdmin();
+                return;
+            }
+            const siswa = adminApplicantCache[rowIndex];
+            if (!siswa) {
+                showToast('Data siswa tidak ditemukan. Klik Muat Ulang Data.', 'error');
+                return;
             }
 
-            const res = await fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                body: JSON.stringify({
-                    action: 'replaceFile',
-                    adminKey: sessionAdminKey,
-                    noReg: noReg,
-                    nisn: nisn,
-                    docType: docType,
-                    file: filePayload
-                })
-            });
-            const json = await res.json();
-
-            if (json.status === 'success') {
-                showToast(`${labelMap[pilihan.trim()]} berhasil diperbarui!`, 'success');
-                loadAdminDataFromSheet();
-            } else {
-                showToast(json.message || 'Gagal mengganti berkas.', 'error');
-            }
-        } catch (err) {
-            showToast('Terjadi kesalahan: ' + err.message, 'error');
+            selectedApplicantForReplace = siswa;
+            document.getElementById('replaceFileStudentInfo').innerHTML =
+                `<strong>${siswa.nama_siswa}</strong><br><span style="font-size:12px; color:#6b7280;">No. Reg: ${siswa.noReg} • NISN: ${siswa.nisn}</span>`;
+            document.getElementById('replaceDocFileInput').value = '';
+            document.getElementById('adminReplaceFileModal').style.display = 'flex';
         }
-    };
 
-    fileInput.click();
-}
+        function tutupModalGantiFile() {
+            selectedApplicantForReplace = null;
+            document.getElementById('adminReplaceFileModal').style.display = 'none';
+        }
 
+        async function prosesUploadGantiBerkas() {
+            if (!selectedApplicantForReplace || !sessionAdminKey) return;
+
+            const docType = document.getElementById('replaceDocTypeSelect').value;
+            const fileInput = document.getElementById('replaceDocFileInput');
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!file) {
+                showToast('Pilih file pengganti terlebih dahulu.', 'warning');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ukuran file maksimal 5 MB.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitReplaceFile');
+            const oriText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Mengunggah...';
+
+            try {
+                let filePayload;
+                if (file.type.startsWith('image/')) {
+                    const compressed = await compressImageFile(file, docType === 'foto' ? 600 : 1400, 0.78);
+                    filePayload = {
+                        name: file.name.replace(/\.[^/.]+$/, '') + '.jpg',
+                        mimeType: compressed.mimeType,
+                        base64: compressed.base64
+                    };
+                } else {
+                    const base64Str = await new Promise((resolve, reject) => {
+                        const r = new FileReader();
+                        r.onload = e => resolve(e.target.result.split(',')[1]);
+                        r.onerror = reject;
+                        r.readAsDataURL(file);
+                    });
+                    filePayload = {
+                        name: file.name,
+                        mimeType: file.type,
+                        base64: base64Str
+                    };
+                }
+
+                const res = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'replaceFile',
+                        adminKey: sessionAdminKey,
+                        noReg: selectedApplicantForReplace.noReg,
+                        nisn: selectedApplicantForReplace.nisn,
+                        docType: docType,
+                        file: filePayload
+                    })
+                });
+                const json = await res.json();
+
+                if (json.status === 'success') {
+                    showToast('Berkas berhasil diperbarui di Google Drive & Spreadsheet!', 'success');
+                    tutupModalGantiFile();
+                    loadAdminDataFromSheet();
+                } else {
+                    showToast(json.message || 'Gagal mengganti berkas.', 'error');
+                }
+            } catch (err) {
+                showToast('Terjadi kesalahan: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = oriText;
+            }
+        }
+
+        async function verifikasiBerkas(noReg, nisn, statusBaru) {
             let catatan = '';
             if (statusBaru === 'PERLU PERBAIKAN') {
                 catatan = prompt('Masukkan catatan berkas yang perlu diperbaiki calon murid (contoh: Scan KK buram / Surat Undangan belum berstempel):');
@@ -2448,6 +2487,7 @@
                 showToast('Gagal memperbarui status: ' + err.message, 'error');
             }
         }
+
         // -------------------------------------------------------------------
         // 10. GENERATOR QR CODE DINAMIS & AUTO-CEK SAAT DIPINDAI PANITIA
         // -------------------------------------------------------------------
@@ -2456,7 +2496,6 @@
             if (!container || typeof QRCode === 'undefined') return;
 
             container.innerHTML = '';
-            // Membuat URL otomatis mengarah ke halaman Cek Status pendaftar tersebut
             const baseUrl = window.location.origin + window.location.pathname;
             const lookupParam = encodeURIComponent(noReg || nisn);
             const scanUrl = `${baseUrl}?cek=${lookupParam}`;
@@ -2470,6 +2509,7 @@
                 correctLevel: QRCode.CorrectLevel.M
             });
         }
+
         // -------------------------------------------------------------------
         // INISIALISASI SAAT HALAMAN DIMUAT
         // -------------------------------------------------------------------
