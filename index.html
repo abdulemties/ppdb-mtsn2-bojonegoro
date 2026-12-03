@@ -45,7 +45,8 @@
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
+    <!-- QR Code Generator -->
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js)"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -880,25 +881,9 @@
                             </div>
                         </div>
                         
-                        <!-- QR Code SVG untuk Verifikasi Panitia -->
+                        <!-- QR Code Dinamis untuk Verifikasi Panitia -->
                         <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200 self-end sm:self-center">
-                            <svg id="bukti-qr-svg" class="w-16 h-16 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
-                                <rect x="8" y="8" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6"/>
-                                <rect x="15" y="15" width="12" height="12"/>
-                                <rect x="66" y="8" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6"/>
-                                <rect x="73" y="15" width="12" height="12"/>
-                                <rect x="8" y="66" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6"/>
-                                <rect x="15" y="73" width="12" height="12"/>
-                                <rect x="44" y="10" width="10" height="10"/>
-                                <rect x="44" y="26" width="10" height="14"/>
-                                <rect x="10" y="44" width="16" height="10"/>
-                                <rect x="34" y="44" width="12" height="12"/>
-                                <rect x="54" y="44" width="10" height="20"/>
-                                <rect x="72" y="46" width="18" height="10"/>
-                                <rect x="44" y="70" width="12" height="20"/>
-                                <rect x="66" y="68" width="12" height="12"/>
-                                <rect x="82" y="78" width="10" height="14"/>
-                            </svg>
+                            <div id="bukti-qr-container" class="w-16 h-16 flex items-center justify-center bg-white"></div>
                             <div class="text-[10px] text-slate-500 max-w-[90px] leading-tight">
                                 Pindai QR Code saat verifikasi di madrasah.
                             </div>
@@ -1799,6 +1784,7 @@
 
             const finalizeRegistration = (finalNoReg) => {
                 document.getElementById('bukti-no-reg').textContent = finalNoReg;
+                generateBuktiQRCode(finalNoReg, nisn); // <-- PANGGILAN KE-1 (saat baru daftar)
                 document.getElementById('bukti-jalur').textContent = jalur;
                 document.getElementById('bukti-nama').textContent = `${nama} (${jenisKelamin})`;
                 document.getElementById('bukti-nisn').textContent = `${nisn} / ${nik}`;
@@ -1807,7 +1793,7 @@
                 document.getElementById('bukti-sekolah').textContent = `${sekolahAsal} (${statusSekolah})`;
                 document.getElementById('bukti-ortu').textContent = `Ayah: ${namaAyah} / Ibu: ${namaIbu} (WA: ${noWa})`;
                 document.getElementById('bukti-waktu').textContent = waktuDaftar;
-
+                
                 const fotoImgEl = document.getElementById('bukti-pas-foto');
                 const fotoPlaceholderEl = document.getElementById('bukti-pas-foto-placeholder');
                 if (fotoImgEl && fotoDataUrl) {
@@ -2141,6 +2127,8 @@
                 : ((savedDetail && savedDetail.waktuDaftar) || (siswaLocal && siswaLocal.waktuDaftar) || '-');
 
             document.getElementById('bukti-no-reg').textContent = noReg;
+            generateBuktiQRCode(noReg, nisn); // <-- PANGGILAN KE-2 (saat cetak ulang bukti)
+            document.getElementById('bukti-jalur').textContent = jalur;
             document.getElementById('bukti-jalur').textContent = jalur;
             document.getElementById('bukti-nama').textContent = `${nama}${jk}`;
             document.getElementById('bukti-nisn').textContent = `${nisn} / ${nik}`;
@@ -2380,7 +2368,28 @@
                 showToast('Gagal memperbarui status: ' + err.message, 'error');
             }
         }
+        // -------------------------------------------------------------------
+        // 10. GENERATOR QR CODE DINAMIS & AUTO-CEK SAAT DIPINDAI PANITIA
+        // -------------------------------------------------------------------
+        function generateBuktiQRCode(noReg, nisn) {
+            const container = document.getElementById('bukti-qr-container');
+            if (!container || typeof QRCode === 'undefined') return;
 
+            container.innerHTML = '';
+            // Membuat URL otomatis mengarah ke halaman Cek Status pendaftar tersebut
+            const baseUrl = window.location.origin + window.location.pathname;
+            const lookupParam = encodeURIComponent(noReg || nisn);
+            const scanUrl = `${baseUrl}?cek=${lookupParam}`;
+
+            new QRCode(container, {
+                text: scanUrl,
+                width: 64,
+                height: 64,
+                colorDark: '#064E3B',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
         // -------------------------------------------------------------------
         // INISIALISASI SAAT HALAMAN DIMUAT
         // -------------------------------------------------------------------
