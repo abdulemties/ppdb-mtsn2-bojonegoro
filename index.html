@@ -540,16 +540,16 @@
                 <div id="form-step-1" class="form-step space-y-5">
                     <div class="border-b border-slate-100 pb-4 mb-5">
                         <h2 class="font-heading text-lg sm:text-xl font-bold text-slate-900">Step 1: Pilihan Jalur & Biodata Calon Murid</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih salah satu jalur pendaftaran dan isi identitas sesuai Kartu Keluarga (KK) dan Akta Kelahiran.</p>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Jalur Undangan diprioritaskan sebagai pilihan utama. Isi identitas sesuai Kartu Keluarga (KK) dan Akta Kelahiran.</p>
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-5">
                         <div class="sm:col-span-2">
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Pilihan Jalur Pendaftaran <span class="text-red-500">*</span></label>
                             <select id="jalur" name="jalur" required onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 bg-emerald-50/40 px-4 py-3 text-sm font-semibold text-emerald-950 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
-                                <option value="Jalur Undangan">1. Jalur Undangan (Rekomendasi / Prioritas)</option>
+                                <option value="Jalur Undangan" selected>1. Jalur Undangan (Rekomendasi / Diutamakan)</option>
                                 <option value="Jalur Prestasi">2. Jalur Prestasi (Akademik & Non-Akademik)</option>
-                                <option value="Jalur Reguler" selected>3. Jalur Reguler (Umum)</option>
+                                <option value="Jalur Reguler">3. Jalur Reguler (Umum)</option>
                             </select>
                         </div>
 
@@ -622,13 +622,18 @@
                 <div id="form-step-2" class="form-step hidden space-y-5">
                     <div class="border-b border-slate-100 pb-4 mb-5">
                         <h2 class="font-heading text-lg sm:text-xl font-bold text-slate-900">Step 2: Data Orang Tua / Wali</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pastikan nomor WhatsApp aktif untuk menerima informasi verifikasi berkas dan jadwal tes.</p>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi nama, NIK 16 digit orang tua, dan nomor WhatsApp aktif untuk informasi verifikasi.</p>
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-5">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Ayah <span class="text-red-500">*</span></label>
                             <input type="text" id="nama_ayah" name="nama_ayah" placeholder="Nama lengkap ayah kandung/wali" required oninput="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">NIK Ayah (16 Digit) <span class="text-red-500">*</span></label>
+                            <input type="text" id="nik_ayah" name="nik_ayah" maxlength="16" placeholder="16 digit NIK Ayah sesuai KK" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); saveDraft();" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
                         </div>
 
                         <div>
@@ -648,6 +653,11 @@
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Ibu <span class="text-red-500">*</span></label>
                             <input type="text" id="nama_ibu" name="nama_ibu" placeholder="Nama lengkap ibu kandung/wali" required oninput="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">NIK Ibu (16 Digit) <span class="text-red-500">*</span></label>
+                            <input type="text" id="nik_ibu" name="nik_ibu" maxlength="16" placeholder="16 digit NIK Ibu sesuai KK" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); saveDraft();" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
                         </div>
 
                         <div>
@@ -847,12 +857,10 @@
                 <!-- KOP SURAT PANITIA SPMBM (LOGO MTSN 2 DI KIRI) -->
                 <div class="bg-white text-slate-900 px-6 pt-6 pb-2">
                     <div class="kop-surat-bukti flex items-center justify-between gap-4">
-                        <!-- Logo MTsN 2 Bojonegoro di Kiri -->
                         <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0">
                             <img src="logo-mtsn2.png" onerror="this.style.display='none';" alt="Logo MTsN 2 Bojonegoro" class="w-full h-full object-contain">
                         </div>
 
-                        <!-- Teks Kop Panitia SPMBM -->
                         <div class="flex-1 text-center">
                             <div class="kop-baris-1 uppercase">PANITIA SISTEM PENERIMAAN MURID BARU MADRASAH (SPMBM)</div>
                             <div class="kop-baris-2 uppercase">MADRASAH TSANAWIYAH NEGERI 2 BOJONEGORO</div>
@@ -860,11 +868,9 @@
                             <div class="kop-baris-4">Jalan Dr. Sutomo 58 Padangan 62162 &phone; (0353) 551247 &bull; E-mail: mtsn_padangan@yahoo.co.id</div>
                         </div>
 
-                        <!-- Penyeimbang Sisi Kanan agar Teks Tepat di Tengah -->
                         <div class="w-16 sm:w-20 shrink-0 hidden sm:block"></div>
                     </div>
 
-                    <!-- Judul Kartu -->
                     <div class="text-center mt-3 mb-2">
                         <h4 class="font-heading text-sm sm:text-base font-extrabold uppercase tracking-wider text-slate-900 underline underline-offset-4">
                             KARTU BUKTI SISTEM PENERIMAAN MURID BARU MADRASAH (SPMBM)
@@ -877,7 +883,6 @@
                 <div class="px-6 pb-6 sm:px-8 sm:pb-8 pt-2">
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 sm:p-5 mb-6">
                         
-                        <!-- Pas Foto 3x4 Calon Murid -->
                         <div class="flex items-center gap-4 w-full sm:w-auto">
                             <div class="w-24 h-32 rounded-xl border-2 border-emerald-700 bg-white overflow-hidden shrink-0 flex flex-col items-center justify-center shadow-sm relative">
                                 <img id="bukti-pas-foto" src="" alt="Pas Foto 3x4" class="w-full h-full object-cover hidden">
@@ -888,12 +893,11 @@
 
                             <div>
                                 <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Nomor Registrasi SPMBM</span>
-                                <p id="bukti-no-reg" class="font-heading text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-wide mt-0.5">SPMBM27-REG-0001</p>
-                                <span id="bukti-jalur" class="inline-block mt-2 px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-semibold">Jalur Reguler</span>
+                                <p id="bukti-no-reg" class="font-heading text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-wide mt-0.5">SPMBM27-UND-0001</p>
+                                <span id="bukti-jalur" class="inline-block mt-2 px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-semibold">Jalur Undangan</span>
                             </div>
                         </div>
                         
-                        <!-- QR Code Dinamis untuk Verifikasi Panitia -->
                         <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200 self-end sm:self-center">
                             <div id="bukti-qr-container" class="w-16 h-16 flex items-center justify-center bg-white"></div>
                             <div class="text-[10px] text-slate-500 max-w-[90px] leading-tight">
@@ -902,7 +906,7 @@
                         </div>
                     </div>
 
-                    <!-- Ringkasan Data Pendaftar -->
+                    <!-- Ringkasan Data Pendaftar (Tanpa NIK Ayah & NIK Ibu) -->
                     <h4 class="font-heading text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Identitas Calon Murid</h4>
                     <div class="divide-y divide-slate-200 border border-slate-300 rounded-xl overflow-hidden text-xs sm:text-sm mb-5">
                         <div class="grid grid-cols-3 p-3 bg-slate-50/70">
@@ -980,7 +984,6 @@
                 <p class="text-sm text-slate-600">Masukkan 10 digit NISN atau Nomor Registrasi (misal: SPMBM27-UND-0001) untuk memantau status verifikasi berkas Anda.</p>
             </div>
 
-            <!-- Kotak Pencarian -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 mb-6">
                 <form onsubmit="handleSearchStatus(event)" class="flex flex-col sm:flex-row gap-3">
                     <div class="relative flex-1">
@@ -992,11 +995,9 @@
                     </button>
                 </form>
 
-                <!-- Wadah Tombol Cepat untuk Pendaftar Baru dari Perangkat Ini -->
                 <div class="mt-3 flex flex-wrap gap-2" id="demo-chips-container"></div>
             </div>
 
-            <!-- Kartu Hasil Pencarian Status -->
             <div id="status-result-card" class="hidden bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden transition-all"></div>
 
         </div>
@@ -1086,7 +1087,6 @@
     <div id="adminDashboardModal" class="no-print" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; overflow-y:auto; padding:20px;">
         <div style="max-width:1220px; margin:20px auto; background:#fff; border-radius:12px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:sans-serif;">
             
-            <!-- Header Dashboard -->
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; border-bottom:2px solid #e5e7eb; padding-bottom:16px; margin-bottom:20px; gap:10px;">
                 <div>
                     <h2 style="margin:0; color:#065f46; font-size:22px; font-weight:800;">Dashboard Panitia SPMBM MTsN 2 Bojonegoro</h2>
@@ -1102,7 +1102,6 @@
                 </div>
             </div>
 
-            <!-- Tabel Pendaftar -->
             <div style="overflow-x:auto;">
                 <table style="width:100%; border-collapse:collapse; font-size:14px; text-align:left;">
                     <thead>
@@ -1158,15 +1157,11 @@
     <!-- JAVASCRIPT MURNI (SPA ROUTING, AUTO-SAVE, KUOTA REAL-TIME, & ADMIN)   -->
     <!-- ===================================================================== -->
     <script>
-        // ===================================================================
-        // KONFIGURASI GOOGLE APPS SCRIPT & KUOTA MADRASAH
-        // ===================================================================
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRKJYsy7GcpMCHWnXvHGHV0M7TpoW3eT-k4QgwYa0_SZrzcZruNhPjGPXnx2plTtc2/exec';
         const TOTAL_KUOTA = 240;
 
         lucide.createIcons();
 
-        // State Aplikasi
         let currentStep = 1;
         let lastRegisteredApplicant = null;
         let sessionAdminKey = '';
@@ -1181,15 +1176,11 @@
         const STORAGE_SUBMITTED_KEY = 'ppdb_mtsn2_bjn_2027_submitted';
         const SESSION_ADMIN_CACHE_KEY = 'spmbm_admin_cache_v1';
 
-        // Cache lokal & hasil pencarian publik
         const applicantsDatabase = {};
         let totalQuotaCount = 0;
         let adminApplicantCache = [];
         let selectedApplicantForReplace = null;
 
-        // -------------------------------------------------------------------
-        // 0. HELPER STATUS, KONVERSI FOTO DRIVE, & SINKRONISASI KUOTA PUBLIK
-        // -------------------------------------------------------------------
         function toDriveImageUrl(url) {
             const raw = String(url || '').trim();
             if (!raw || raw === '-') return '';
@@ -1208,7 +1199,7 @@
         function buildStatusPresentation(siswa) {
             const rawStatus = String(siswa.status || 'MENUNGGU VERIFIKASI').toUpperCase().trim();
             const namaSiswa = siswa.nama_siswa || siswa.nama || '-';
-            const jalurSiswa = siswa.jalur || 'Jalur Reguler';
+            const jalurSiswa = siswa.jalur || 'Jalur Undangan';
             const catatanPanitia = String(siswa.catatan || '').trim();
             const waktuStr = siswa.waktu
                 ? new Date(siswa.waktu).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
@@ -1316,7 +1307,7 @@
                             ortu: (siswa.nama_ayah || siswa.nama_ibu)
                                 ? `Ayah: ${siswa.nama_ayah || '-'} / Ibu: ${siswa.nama_ibu || '-'} (WA: ${siswa.no_wa || '-'})`
                                 : '-',
-                            jalur: siswa.jalur || 'Jalur Reguler',
+                            jalur: siswa.jalur || 'Jalur Undangan',
                             urlFoto: siswa.urlFoto || '',
                             fotoDataUrl: siswa.fotoBase64 || toDriveImageUrl(siswa.urlFoto),
                             waktuDaftar: siswa.waktu
@@ -1341,9 +1332,6 @@
             return null;
         }
 
-        // -------------------------------------------------------------------
-        // 1. NOTIFIKASI TOAST
-        // -------------------------------------------------------------------
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -1377,9 +1365,6 @@
             }, 3800);
         }
 
-        // -------------------------------------------------------------------
-        // 2. SPA TAB VIEW & NAVIGASI HALAMAN
-        // -------------------------------------------------------------------
         function switchView(viewName) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
             
@@ -1441,9 +1426,6 @@
             if (icon) icon.classList.toggle('rotate-180');
         }
 
-        // -------------------------------------------------------------------
-        // 3. REAL-TIME COUNTDOWN TIMER (TARGET: 2 FEBRUARI 2027 PUKUL 08:00 WIB)
-        // -------------------------------------------------------------------
         function startCountdown() {
             const targetTime = new Date('2027-02-02T08:00:00+07:00').getTime();
 
@@ -1469,9 +1451,6 @@
             setInterval(updateTimer, 1000);
         }
 
-        // -------------------------------------------------------------------
-        // 4. LOGIKA FORMULIR BERTAHAP (MULTI-STEP 4 LANGKAH) & VALIDASI
-        // -------------------------------------------------------------------
         function goToStep(step) {
             if (step > currentStep) {
                 for (let s = currentStep; s < step; s++) {
@@ -1548,7 +1527,20 @@
             }
 
             if (step === 2) {
+                const nikAyahVal = document.getElementById('nik_ayah').value.trim();
+                const nikIbuVal = document.getElementById('nik_ibu').value.trim();
                 const waVal = document.getElementById('no_wa').value.trim();
+
+                if (nikAyahVal.length !== 16) {
+                    document.getElementById('nik_ayah').focus();
+                    showToast('<strong>NIK Ayah</strong> harus terdiri dari tepat 16 digit angka.', 'error');
+                    return false;
+                }
+                if (nikIbuVal.length !== 16) {
+                    document.getElementById('nik_ibu').focus();
+                    showToast('<strong>NIK Ibu</strong> harus terdiri dari tepat 16 digit angka.', 'error');
+                    return false;
+                }
                 if (waVal.length < 10) {
                     document.getElementById('no_wa').focus();
                     showToast('Masukkan <strong>Nomor WhatsApp</strong> aktif yang valid (minimal 10 digit).', 'error');
@@ -1568,9 +1560,6 @@
             return true;
         }
 
-        // -------------------------------------------------------------------
-        // 5. UNGGAH FILE + KOMPRESI OTOMATIS DI BROWSER
-        // -------------------------------------------------------------------
         function compressImageFile(file, maxDimension = 1400, quality = 0.78) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1693,9 +1682,6 @@
             }
         }
 
-        // -------------------------------------------------------------------
-        // 6. AUTO-SAVE DRAFT KE LOCALSTORAGE
-        // -------------------------------------------------------------------
         function formatInputWa(input) {
             let val = input.value.replace(/[^0-9]/g, '');
             if (val.startsWith('62')) {
@@ -1706,16 +1692,17 @@
             input.value = val;
             saveDraft();
         }
-        function saveDraft() {
-            const fields = [
-                'jalur', 'nisn', 'nik', 'nama_siswa', 'tempat_lahir', 'tanggal_lahir',
-                'jenis_kelamin', 'alamat_jalan', 'desa', 'kecamatan', 'kabupaten',
-                'nama_ayah', 'pekerjaan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'no_wa',
-                'sekolah_asal', 'npsn'
-            ];
 
+        const DRAFT_FIELD_IDS = [
+            'jalur', 'nisn', 'nik', 'nama_siswa', 'tempat_lahir', 'tanggal_lahir',
+            'jenis_kelamin', 'alamat_jalan', 'desa', 'kecamatan', 'kabupaten',
+            'nama_ayah', 'nik_ayah', 'pekerjaan_ayah', 'nama_ibu', 'nik_ibu',
+            'pekerjaan_ibu', 'no_wa', 'sekolah_asal', 'npsn'
+        ];
+
+        function saveDraft() {
             const draftData = {};
-            fields.forEach(id => {
+            DRAFT_FIELD_IDS.forEach(id => {
                 const el = document.getElementById(id);
                 if (el) draftData[id] = el.value;
             });
@@ -1733,6 +1720,9 @@
 
         function loadDraft() {
             const validTracks = ['Jalur Undangan', 'Jalur Prestasi', 'Jalur Reguler'];
+            const jalurEl = document.getElementById('jalur');
+            if (jalurEl) jalurEl.value = 'Jalur Undangan';
+
             try {
                 const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
                 if (!raw) return;
@@ -1741,8 +1731,8 @@
                 Object.keys(draftData).forEach(id => {
                     const el = document.getElementById(id);
                     if (el && draftData[id]) {
-                        if (id === 'jalur' && !validTracks.includes(draftData[id])) {
-                            el.value = 'Jalur Reguler';
+                        if (id === 'jalur') {
+                            el.value = validTracks.includes(draftData[id]) ? draftData[id] : 'Jalur Undangan';
                         } else {
                             el.value = draftData[id];
                         }
@@ -1751,9 +1741,12 @@
             } catch (e) {}
         }
 
-        function resetDraft() {
+        function clearDraftSilent() {
             localStorage.removeItem(STORAGE_DRAFT_KEY);
-            document.getElementById('ppdb-form').reset();
+            const form = document.getElementById('ppdb-form');
+            if (form) form.reset();
+            const jalurEl = document.getElementById('jalur');
+            if (jalurEl) jalurEl.value = 'Jalur Undangan';
             uploadedFiles = { foto: null, kk: null, akta: null, rapor: null };
 
             ['foto', 'kk', 'akta', 'rapor'].forEach(key => {
@@ -1770,12 +1763,15 @@
             });
 
             goToStep(1);
+            const statusBadge = document.getElementById('autosave-status');
+            if (statusBadge) statusBadge.textContent = 'Draft Bersih (Jalur Undangan)';
+        }
+
+        function resetDraft() {
+            clearDraftSilent();
             showToast('Formulir dan draf tersimpan telah dibersihkan.', 'info');
         }
 
-        // -------------------------------------------------------------------
-        // 7. SUBMIT FORMULIR, UPDATE KUOTA REAL-TIME, & CETAK BUKTI
-        // -------------------------------------------------------------------
         function handleFormSubmit(event) {
             event.preventDefault();
 
@@ -1808,7 +1804,7 @@
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<span>Mengunggah Data & Berkas...</span>';
 
-            const jalur = document.getElementById('jalur').value;
+            const jalur = document.getElementById('jalur').value || 'Jalur Undangan';
             const nisn = document.getElementById('nisn').value.trim();
             const nik = document.getElementById('nik').value.trim();
             const nama = document.getElementById('nama_siswa').value.trim();
@@ -1819,7 +1815,9 @@
             const alamatLengkap = `${document.getElementById('alamat_jalan').value.trim()}, Desa/Kel. ${document.getElementById('desa').value.trim()}, Kec. ${document.getElementById('kecamatan').value.trim()}, ${document.getElementById('kabupaten').value.trim()}`;
 
             const namaAyah = document.getElementById('nama_ayah').value.trim();
+            const nikAyah = document.getElementById('nik_ayah').value.trim();
             const namaIbu = document.getElementById('nama_ibu').value.trim();
+            const nikIbu = document.getElementById('nik_ibu').value.trim();
             const rawWa = document.getElementById('no_wa').value.trim().replace(/^0+/, '');
             const noWa = rawWa ? `+62${rawWa}` : '';
 
@@ -1902,9 +1900,11 @@
                 renderQuotaBar(totalQuotaCount);
                 addSubmittedChipToStatusPage(applicantRecord);
 
+                clearDraftSilent();
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnHTML;
-                showToast(`Pendaftaran berhasil! Nomor Registrasi Anda: <strong>${finalNoReg}</strong>`, 'success');
+                lucide.createIcons();
+                showToast(`Pendaftaran berhasil! No. Reg: <strong>${finalNoReg}</strong>. Draft otomatis dihapus.`, 'success');
                 switchView('bukti');
             };
 
@@ -1918,7 +1918,9 @@
                 jenis_kelamin: jenisKelamin,
                 alamat_lengkap: alamatLengkap,
                 nama_ayah: namaAyah,
+                nik_ayah: nikAyah,
                 nama_ibu: namaIbu,
+                nik_ibu: nikIbu,
                 no_wa: noWa,
                 sekolah_asal: sekolahAsal,
                 npsn: npsnSekolah,
@@ -1951,7 +1953,6 @@
                     const serverNoReg = (result && result.status === 'success' && result.noReg)
                         ? result.noReg
                         : fallbackReg;
-                    localStorage.removeItem(STORAGE_DRAFT_KEY);
                     finalizeRegistration(serverNoReg);
                 })
                 .catch(err => {
@@ -1965,7 +1966,6 @@
                     }
                 });
             } else {
-                localStorage.removeItem(STORAGE_DRAFT_KEY);
                 finalizeRegistration(fallbackReg);
             }
         }
@@ -1996,9 +1996,6 @@
             }
         }
 
-        // -------------------------------------------------------------------
-        // 8. CEK STATUS PENDAFTARAN REAL-TIME & CETAK ULANG BUKTI
-        // -------------------------------------------------------------------
         function loadSubmittedRecordsFromStorage() {
             try {
                 const savedList = JSON.parse(localStorage.getItem(STORAGE_SUBMITTED_KEY) || '{}');
@@ -2153,7 +2150,7 @@
 
             const s = siswaAdmin || {};
             const noReg = s.noReg || (siswaLocal && siswaLocal.noReg) || (savedDetail && savedDetail.noReg) || '-';
-            const jalur = s.jalur || (siswaLocal && siswaLocal.jalur) || (savedDetail && savedDetail.jalur) || 'Jalur Reguler';
+            const jalur = s.jalur || (siswaLocal && siswaLocal.jalur) || (savedDetail && savedDetail.jalur) || 'Jalur Undangan';
             const nama = s.nama_siswa || (siswaLocal && siswaLocal.nama) || (savedDetail && savedDetail.nama) || '-';
             const rawJk = s.jenis_kelamin || (siswaLocal && siswaLocal.jenis_kelamin) || (savedDetail && savedDetail.jenis_kelamin) || '';
             const jk = rawJk ? ` (${rawJk})` : '';
@@ -2249,9 +2246,6 @@
             }
         }
 
-        // -------------------------------------------------------------------
-        // 9. DASHBOARD ADMIN (CACHE SESI INSTAN + PRE-FETCH + GANTI BERKAS)
-        // -------------------------------------------------------------------
         function renderAdminTableRows(listPendaftar) {
             const tbody = document.getElementById('adminTableBody');
             const totalCounter = document.getElementById('adminTotalPendaftar');
@@ -2350,7 +2344,6 @@
                 return;
             }
 
-            // Cek cache sesi di tab browser agar tampil instan (0 ms) saat dibuka ulang
             if (!forceRefresh) {
                 try {
                     const cachedRaw = sessionStorage.getItem(SESSION_ADMIN_CACHE_KEY);
@@ -2547,9 +2540,6 @@
             }
         }
 
-        // -------------------------------------------------------------------
-        // 10. GENERATOR QR CODE DINAMIS & AUTO-CEK SAAT DIPINDAI PANITIA
-        // -------------------------------------------------------------------
         function generateBuktiQRCode(noReg, nisn) {
             const container = document.getElementById('bukti-qr-container');
             if (!container || typeof QRCode === 'undefined') return;
@@ -2569,16 +2559,12 @@
             });
         }
 
-        // -------------------------------------------------------------------
-        // INISIALISASI SAAT HALAMAN DIMUAT
-        // -------------------------------------------------------------------
         window.addEventListener('DOMContentLoaded', () => {
             startCountdown();
             loadDraft();
             loadSubmittedRecordsFromStorage();
             syncQuotaFromSpreadsheet();
 
-            // Otomatis buka halaman Cek Status jika dibuka dari hasil scan QR Code
             const urlParams = new URLSearchParams(window.location.search);
             const scannedQuery = urlParams.get('cek');
             if (scannedQuery) {
