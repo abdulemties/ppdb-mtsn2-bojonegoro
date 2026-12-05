@@ -101,7 +101,7 @@
             margin-top: 2px;
         }
 
-        /* Print Stylesheet Presisi 1 Lembar A4 (Identik dari Halaman Bukti maupun Dashboard Panitia) */
+        /* Print Stylesheet Presisi 1 Lembar A4 */
         @media print {
             @page {
                 size: A4 portrait;
@@ -118,7 +118,6 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            /* Sembunyikan seluruh elemen lain termasuk Modal Dashboard Panitia */
             header,
             footer,
             nav,
@@ -622,10 +621,15 @@
                 <div id="form-step-2" class="form-step hidden space-y-5">
                     <div class="border-b border-slate-100 pb-4 mb-5">
                         <h2 class="font-heading text-lg sm:text-xl font-bold text-slate-900">Step 2: Data Orang Tua / Wali</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi nama, NIK 16 digit orang tua, dan nomor WhatsApp aktif untuk informasi verifikasi.</p>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi nama, NIK 16 digit, pendidikan terakhir, pekerjaan, dan nomor WhatsApp aktif orang tua.</p>
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-5">
+                        <!-- DATA AYAH -->
+                        <div class="sm:col-span-2 pt-1">
+                            <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">Identitas Ayah Kandung / Wali</span>
+                        </div>
+
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Ayah <span class="text-red-500">*</span></label>
                             <input type="text" id="nama_ayah" name="nama_ayah" placeholder="Nama lengkap ayah kandung/wali" required oninput="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
@@ -634,6 +638,21 @@
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">NIK Ayah (16 Digit) <span class="text-red-500">*</span></label>
                             <input type="text" id="nik_ayah" name="nik_ayah" maxlength="16" placeholder="16 digit NIK Ayah sesuai KK" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); saveDraft();" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Pendidikan Terakhir Ayah <span class="text-red-500">*</span></label>
+                            <select id="pendidikan_ayah" name="pendidikan_ayah" required onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
+                                <option value="">-- Pilih Pendidikan Ayah --</option>
+                                <option value="SD / Sederajat">SD / Sederajat (SD, MI, Paket A)</option>
+                                <option value="SMP / Sederajat">SMP / Sederajat (SMP, MTs, Paket B)</option>
+                                <option value="SMA / Sederajat">SMA / Sederajat (SMA, SMK, MA, Paket C)</option>
+                                <option value="D1 / D2 / D3 / D4">D1 / D2 / D3 / D4 (Diploma)</option>
+                                <option value="S1">S1 (Sarjana)</option>
+                                <option value="S2">S2 (Magister / Spesialis Setara)</option>
+                                <option value="S3">S3 (Doktor)</option>
+                                <option value="Non-formal / Lainnya">Non-formal / Lainnya (Pesantren / Kursus)</option>
+                            </select>
                         </div>
 
                         <div>
@@ -650,6 +669,11 @@
                             </select>
                         </div>
 
+                        <!-- DATA IBU -->
+                        <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                            <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">Identitas Ibu Kandung / Wali</span>
+                        </div>
+
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Ibu <span class="text-red-500">*</span></label>
                             <input type="text" id="nama_ibu" name="nama_ibu" placeholder="Nama lengkap ibu kandung/wali" required oninput="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
@@ -658,6 +682,21 @@
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">NIK Ibu (16 Digit) <span class="text-red-500">*</span></label>
                             <input type="text" id="nik_ibu" name="nik_ibu" maxlength="16" placeholder="16 digit NIK Ibu sesuai KK" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); saveDraft();" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Pendidikan Terakhir Ibu <span class="text-red-500">*</span></label>
+                            <select id="pendidikan_ibu" name="pendidikan_ibu" required onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none">
+                                <option value="">-- Pilih Pendidikan Ibu --</option>
+                                <option value="SD / Sederajat">SD / Sederajat (SD, MI, Paket A)</option>
+                                <option value="SMP / Sederajat">SMP / Sederajat (SMP, MTs, Paket B)</option>
+                                <option value="SMA / Sederajat">SMA / Sederajat (SMA, SMK, MA, Paket C)</option>
+                                <option value="D1 / D2 / D3 / D4">D1 / D2 / D3 / D4 (Diploma)</option>
+                                <option value="S1">S1 (Sarjana)</option>
+                                <option value="S2">S2 (Magister / Spesialis Setara)</option>
+                                <option value="S3">S3 (Doktor)</option>
+                                <option value="Non-formal / Lainnya">Non-formal / Lainnya (Pesantren / Kursus)</option>
+                            </select>
                         </div>
 
                         <div>
@@ -673,7 +712,8 @@
                             </select>
                         </div>
 
-                        <div class="sm:col-span-2">
+                        <!-- NOMOR WHATSAPP -->
+                        <div class="sm:col-span-2 pt-2 border-t border-slate-100">
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Aktif Orang Tua / Wali <span class="text-red-500">*</span></label>
                             <div class="relative flex items-center">
                                 <span class="inline-flex items-center px-3.5 py-3 rounded-l-xl border border-r-0 border-slate-300 bg-emerald-50 text-emerald-800 font-bold text-sm select-none">
@@ -851,10 +891,10 @@
                 </div>
             </div>
 
-            <!-- KARTU BUKTI PENDAFTARAN SEMENTARA (KOP RESMI ARIAL 14/12/11/9 + PAS FOTO + TTD KETUA PANITIA) -->
+            <!-- KARTU BUKTI PENDAFTARAN SEMENTARA (TANPA NIK & PENDIDIKAN ORTU) -->
             <div id="printable-card" class="bg-white rounded-3xl border-2 border-emerald-800 shadow-xl overflow-hidden">
                 
-                <!-- KOP SURAT PANITIA SPMBM (LOGO MTSN 2 DI KIRI) -->
+                <!-- KOP SURAT PANITIA SPMBM -->
                 <div class="bg-white text-slate-900 px-6 pt-6 pb-2">
                     <div class="kop-surat-bukti flex items-center justify-between gap-4">
                         <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0">
@@ -906,7 +946,7 @@
                         </div>
                     </div>
 
-                    <!-- Ringkasan Data Pendaftar (Tanpa NIK Ayah & NIK Ibu) -->
+                    <!-- Ringkasan Data Pendaftar -->
                     <h4 class="font-heading text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Identitas Calon Murid</h4>
                     <div class="divide-y divide-slate-200 border border-slate-300 rounded-xl overflow-hidden text-xs sm:text-sm mb-5">
                         <div class="grid grid-cols-3 p-3 bg-slate-50/70">
@@ -1696,8 +1736,9 @@
         const DRAFT_FIELD_IDS = [
             'jalur', 'nisn', 'nik', 'nama_siswa', 'tempat_lahir', 'tanggal_lahir',
             'jenis_kelamin', 'alamat_jalan', 'desa', 'kecamatan', 'kabupaten',
-            'nama_ayah', 'nik_ayah', 'pekerjaan_ayah', 'nama_ibu', 'nik_ibu',
-            'pekerjaan_ibu', 'no_wa', 'sekolah_asal', 'npsn'
+            'nama_ayah', 'nik_ayah', 'pendidikan_ayah', 'pekerjaan_ayah',
+            'nama_ibu', 'nik_ibu', 'pendidikan_ibu', 'pekerjaan_ibu',
+            'no_wa', 'sekolah_asal', 'npsn'
         ];
 
         function saveDraft() {
@@ -1816,8 +1857,12 @@
 
             const namaAyah = document.getElementById('nama_ayah').value.trim();
             const nikAyah = document.getElementById('nik_ayah').value.trim();
+            const pendidikanAyah = document.getElementById('pendidikan_ayah').value;
+            const pekerjaanAyah = document.getElementById('pekerjaan_ayah').value;
             const namaIbu = document.getElementById('nama_ibu').value.trim();
             const nikIbu = document.getElementById('nik_ibu').value.trim();
+            const pendidikanIbu = document.getElementById('pendidikan_ibu').value;
+            const pekerjaanIbu = document.getElementById('pekerjaan_ibu').value;
             const rawWa = document.getElementById('no_wa').value.trim().replace(/^0+/, '');
             const noWa = rawWa ? `+62${rawWa}` : '';
 
@@ -1919,8 +1964,12 @@
                 alamat_lengkap: alamatLengkap,
                 nama_ayah: namaAyah,
                 nik_ayah: nikAyah,
+                pendidikan_ayah: pendidikanAyah,
+                pekerjaan_ayah: pekerjaanAyah,
                 nama_ibu: namaIbu,
                 nik_ibu: nikIbu,
+                pendidikan_ibu: pendidikanIbu,
+                pekerjaan_ibu: pekerjaanIbu,
                 no_wa: noWa,
                 sekolah_asal: sekolahAsal,
                 npsn: npsnSekolah,
