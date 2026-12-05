@@ -2199,10 +2199,8 @@
             const cleanQuery = String(nisnTarget || '').trim();
             const upperQuery = cleanQuery.toUpperCase();
 
-            let siswaAdmin = adminApplicantCache.find(s =>
-                String(s.nisn || '').trim() === cleanQuery ||
-                String(s.noReg || '').trim().toUpperCase() === upperQuery
-            );
+            let siswaAdmin = adminApplicantCache.find(s => String(s.noReg || '').trim().toUpperCase() === upperQuery)
+                || adminApplicantCache.find(s => String(s.nisn || '').trim() === cleanQuery);
             let siswaLocal = applicantsDatabase[cleanQuery] || applicantsDatabase[upperQuery];
 
             // Selalu utamakan data server (foto bisa sudah diganti panitia); cache lokal hanya cadangan saat offline
@@ -2350,7 +2348,7 @@
                 const st = String(siswa.status || 'MENUNGGU VERIFIKASI').toUpperCase();
                 const stColor = st === 'TERVERIFIKASI' ? '#059669' : (st.includes('PERBAIKAN') ? '#d97706' : '#2563eb');
                 const tglStr = siswa.waktu ? new Date(siswa.waktu).toLocaleDateString('id-ID') : '-';
-                const lookupKey = siswa.nisn || siswa.noReg;
+                const lookupKey = siswa.noReg || siswa.nisn;
 
                 return `
                 <tr style="border-bottom:1px solid #e5e7eb; background:${index % 2 === 0 ? '#ffffff' : '#f9fafb'};">
