@@ -2384,6 +2384,7 @@
                             <button type="button" onclick="verifikasiBerkas('${siswa.noReg}', '${siswa.nisn}', 'PERLU PERBAIKAN')" style="padding:4px 8px; background:#d97706; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">⚠️ Revisi</button>
                             <button type="button" onclick="cetakUlangBukti('${lookupKey}')" style="padding:4px 8px; background:#1d4ed8; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">🖨️ Cetak Bukti</button>
                             <button type="button" onclick="bukaGantiBerkasAdmin(${index})" style="padding:4px 8px; background:#4f46e5; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">📎 Ganti File</button>
+                            <button type="button" onclick="hapusDataPendaftar(${index})" style="padding:4px 8px; background:#dc2626; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer;">🗑️ Hapus</button>
                         </div>
                     </td>
                 </tr>
@@ -2578,6 +2579,64 @@
             } finally {
                 btn.disabled = false;
                 btn.textContent = oriText;
+            }
+        }
+
+        async function hapusDataPendaftar(rowIndex) {
+            if (!sessionAdminKey) {
+                bukaLoginAdmin();
+                return;
+            }
+            const siswa = adminApplicantCache[rowIndex];
+            if (!siswa || !siswa.noReg || siswa.noReg === '-') {
+                showToast('Data pendaftar tidak ditemukan. Klik Muat Ulang Data.', 'error');
+                return;
+            }
+
+            const noReg = String(siswa.noReg).trim().toUpperCase();
+            const ketik = prompt(
+                `HAPUS DATA PENDAFTAR\n\n${siswa.nama_siswa} (NISN ${siswa.nisn})\nNo. Reg: ${noReg}\n\n` +
+                `Baris akan dihapus dari sheet (salinan disimpan di sheet "Arsip Terhapus") dan folder berkas dipindah ke Sampah Drive.\n\n` +
+                `Ketik No. Reg di atas untuk konfirmasi:`
+            );
+            if (ketik === null) return;
+            if (String(ketik).trim().toUpperCase() !== noReg) {
+                showToast('No. Reg yang diketik tidak sama. Data <strong>tidak</strong> dihapus.', 'warning');
+                return;
+            }
+
+            showToast(`Menghapus data <strong>${noReg}</strong>...`, 'info');
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'deleteApplicant',
+                        adminKey: sessionAdminKey,
+                        noReg: noReg
+                    })
+                });
+                const json = await res.json();
+
+                if (json.status === 'success') {
+                    [String(siswa.nisn || ''), noReg].forEach(k => { if (k) delete applicantsDatabase[k]; });
+                    try {
+                        const savedList = JSON.parse(localStorage.getItem(STORAGE_SUBMITTED_KEY) || '{}');
+                        if (savedList[noReg] && savedList[String(siswa.nisn)] && savedList[String(siswa.nisn)].noReg === savedList[noReg].noReg) {
+                            delete savedList[String(siswa.nisn)];
+                        }
+                        delete savedList[noReg];
+                        localStorage.setItem(STORAGE_SUBMITTED_KEY, JSON.stringify(savedList));
+                    } catch (e) {}
+                    sessionStorage.removeItem(SESSION_ADMIN_CACHE_KEY);
+                    showToast(json.message || 'Data berhasil dihapus.', 'success');
+                    loadAdminDataFromSheet(true);
+                } else if (json.status === 'unauthorized') {
+                    showToast(json.message || 'Sesi panitia tidak valid.', 'error');
+                } else {
+                    showToast(json.message || 'Gagal menghapus data.', 'error');
+                }
+            } catch (err) {
+                showToast('Terjadi kesalahan: ' + err.message, 'error');
             }
         }
 
