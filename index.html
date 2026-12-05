@@ -1359,6 +1359,21 @@
 
                         if (nisnKey) applicantsDatabase[nisnKey] = rec;
                         if (regKey) applicantsDatabase[regKey] = rec;
+
+                        try {
+                            const savedList = JSON.parse(localStorage.getItem(STORAGE_SUBMITTED_KEY) || '{}');
+                            let changed = false;
+                            [nisnKey, regKey].forEach(k => {
+                                if (k && savedList[k]) {
+                                    savedList[k].fotoDataUrl = rec.fotoDataUrl;
+                                    savedList[k].urlFoto = rec.urlFoto;
+                                    savedList[k].status = rec.status;
+                                    changed = true;
+                                }
+                            });
+                            if (changed) localStorage.setItem(STORAGE_SUBMITTED_KEY, JSON.stringify(savedList));
+                        } catch (e) {}
+
                         return rec;
                     }
                 }
@@ -2190,10 +2205,12 @@
             );
             let siswaLocal = applicantsDatabase[cleanQuery] || applicantsDatabase[upperQuery];
 
-            if ((!siswaAdmin || !siswaAdmin.fotoBase64) && (!siswaLocal || !siswaLocal.fotoDataUrl || !siswaLocal.fotoDataUrl.startsWith('data:'))) {
+            // Selalu utamakan data server (foto bisa sudah diganti panitia); cache lokal hanya cadangan saat offline
+            let serverRec = null;
+            if (!siswaAdmin || !siswaAdmin.fotoBase64) {
                 showToast('Menyiapkan kartu & pas foto pendaftar...', 'info');
-                const fetchedRec = await syncQuotaFromSpreadsheet(cleanQuery);
-                if (fetchedRec) siswaLocal = fetchedRec;
+                serverRec = await syncQuotaFromSpreadsheet(cleanQuery);
+                if (serverRec) siswaLocal = serverRec;
             }
 
             if (!siswaAdmin && !siswaLocal) {
@@ -2259,7 +2276,8 @@
                     : '');
             const driveFotoUrl = toDriveImageUrl(s.urlFoto || (siswaLocal && siswaLocal.urlFoto));
 
-            const finalFotoSrc = serverFotoDataUrl || localFotoUrl || driveFotoUrl;
+            const serverRecFoto = (serverRec && serverRec.fotoDataUrl) || '';
+            const finalFotoSrc = serverFotoDataUrl || serverRecFoto || driveFotoUrl || localFotoUrl;
 
             if (fotoImgEl) {
                 if (finalFotoSrc) {
@@ -2548,6 +2566,9 @@
                 const json = await res.json();
 
                 if (json.status === 'success') {
+                    [selectedApplicantForReplace.nisn, String(selectedApplicantForReplace.noReg || '').toUpperCase()].forEach(k => {
+                        if (k) delete applicantsDatabase[k];
+                    });
                     showToast('Berkas berhasil diperbarui di Google Drive & Spreadsheet!', 'success');
                     tutupModalGantiFile();
                     loadAdminDataFromSheet(true);
