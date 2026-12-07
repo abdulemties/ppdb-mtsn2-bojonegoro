@@ -2498,7 +2498,7 @@
             document.getElementById('adminDashboardModal').style.display = 'none';
         }
 
-        async function loadAdminDataFromSheet(forceRefresh = true) {
+        async function loadAdminDataFromSheet(forceRefresh = true, diam = false) {
             const tbody = document.getElementById('adminTableBody');
 
             if (!sessionAdminKey) {
@@ -2519,13 +2519,15 @@
                 } catch (e) {}
             }
             
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="7" style="text-align:center; padding:24px; color:#065f46; font-weight:600;">
-                        ⏳ Memuat daftar pendaftar...
-                    </td>
-                </tr>
-            `;
+            if (!diam) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:24px; color:#065f46; font-weight:600;">
+                            ⏳ Memuat daftar pendaftar...
+                        </td>
+                    </tr>
+                `;
+            }
 
             try {
                 const url = `${GOOGLE_SCRIPT_URL}?action=adminList&adminKey=${encodeURIComponent(sessionAdminKey)}`;
@@ -2556,6 +2558,7 @@
 
             } catch (error) {
                 console.error('Error loadAdminDataFromSheet:', error);
+                if (diam) return; // sinkron latar belakang gagal: biarkan tabel yang sudah tampil
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="7" style="text-align:center; color:#dc2626; padding:24px;">
@@ -2564,6 +2567,26 @@
                     </tr>
                 `;
             }
+        }
+
+        // Perbarui satu baris di tabel tanpa memuat ulang semua data dari server
+        function simpanCacheAdmin() {
+            try {
+                sessionStorage.setItem(SESSION_ADMIN_CACHE_KEY, JSON.stringify({ key: sessionAdminKey, data: adminApplicantCache }));
+            } catch (e) {}
+        }
+
+        function perbaruiBarisAdmin(noReg, patch) {
+            const key = String(noReg || '').toUpperCase();
+            const list = adminApplicantCache.map(s => String(s.noReg || '').toUpperCase() === key ? Object.assign({}, s, patch) : s);
+            renderAdminTableRows(list);
+            simpanCacheAdmin();
+        }
+
+        function hapusBarisAdmin(noReg) {
+            const key = String(noReg || '').toUpperCase();
+            renderAdminTableRows(adminApplicantCache.filter(s => String(s.noReg || '').toUpperCase() !== key));
+            simpanCacheAdmin();
         }
 
         function bukaGantiBerkasAdmin(rowIndex) {
@@ -2652,8 +2675,11 @@
                         if (k) delete applicantsDatabase[k];
                     });
                     showToast('Berkas berhasil diperbarui di Google Drive & Spreadsheet!', 'success');
+                    const kolomUrl = { foto: 'urlFoto', kk: 'urlKK', akta: 'urlAkta', rapor: 'urlRapor' }[docType];
+                    const regGanti = selectedApplicantForReplace.noReg;
                     tutupModalGantiFile();
-                    loadAdminDataFromSheet(true);
+                    if (kolomUrl && json.url) perbaruiBarisAdmin(regGanti, { [kolomUrl]: json.url, fotoBase64: '' });
+                    loadAdminDataFromSheet(true, true);
                 } else {
                     showToast(json.message || 'Gagal mengganti berkas.', 'error');
                 }
@@ -2758,7 +2784,7 @@
                 if (json.status === 'success') {
                     showToast(json.message || 'Pendaftar titipan tersimpan.', 'success');
                     tutupModalTitipan();
-                    loadAdminDataFromSheet(true);
+                    loadAdminDataFromSheet(true, true);
                 } else {
                     showToast(json.message || 'Gagal menyimpan pendaftar titipan.', 'error');
                 }
@@ -2893,8 +2919,11 @@
                     [String(s.nisn || ''), String(s.noReg || '').toUpperCase()].forEach(k => { if (k) delete applicantsDatabase[k]; });
                     const naik = json.statusBaru === 'MENUNGGU VERIFIKASI' && String(s.status).toUpperCase() === 'DATA BELUM LENGKAP';
                     showToast((json.message || 'Data diperbarui.') + (naik ? ' Status otomatis menjadi <strong>MENUNGGU VERIFIKASI</strong>.' : ''), 'success');
+                    const patchEdit = Object.assign({}, fields);
+                    if (json.statusBaru) patchEdit.status = json.statusBaru;
                     tutupModalEdit();
-                    loadAdminDataFromSheet(true);
+                    perbaruiBarisAdmin(s.noReg, patchEdit);
+                    loadAdminDataFromSheet(true, true);
                 } else {
                     showToast(json.message || 'Gagal menyimpan perubahan.', 'error');
                 }
@@ -2950,9 +2979,9 @@
                         delete savedList[noReg];
                         localStorage.setItem(STORAGE_SUBMITTED_KEY, JSON.stringify(savedList));
                     } catch (e) {}
-                    sessionStorage.removeItem(SESSION_ADMIN_CACHE_KEY);
                     showToast(json.message || 'Data berhasil dihapus.', 'success');
-                    loadAdminDataFromSheet(true);
+                    hapusBarisAdmin(noReg);
+                    loadAdminDataFromSheet(true, true);
                 } else if (json.status === 'unauthorized') {
                     showToast(json.message || 'Sesi panitia tidak valid.', 'error');
                 } else {
@@ -2997,10 +3026,8 @@
                     return;
                 }
                 showToast(`Status ${noReg} berhasil diubah menjadi ${statusBaru}`, 'success');
-                setTimeout(() => {
-                    loadAdminDataFromSheet(true);
-                    syncQuotaFromSpreadsheet();
-                }, 500);
+                perbaruiBarisAdmin(noReg, { status: statusBaru, catatan: catatan || '' });
+                loadAdminDataFromSheet(true, true);
             } catch (err) {
                 showToast('Gagal memperbarui status: ' + err.message, 'error');
             }
