@@ -2085,9 +2085,7 @@
                 files: uploadedFiles
             };
 
-            const fallbackPrefix = jalur.toLowerCase().includes('undangan')
-                ? 'UND'
-                : (jalur.toLowerCase().includes('prestasi') ? 'PRS' : 'REG');
+            const fallbackPrefix = 'UND'; // semua No. Registrasi berawalan UND
             const fallbackReg = `SPMBM27-${fallbackPrefix}-${String(totalQuotaCount + 1).padStart(4, '0')}`;
 
             if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('TEMPEL_URL')) {
