@@ -1200,7 +1200,7 @@
             <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Nama Lengkap Calon Murid *</label>
             <input type="text" id="titipNama" style="text-transform:uppercase; width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; margin-bottom:10px;">
             <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Asal SD / MI *</label>
-            <input type="text" id="titipSekolah" style="text-transform:uppercase; width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; margin-bottom:10px;">
+            <input type="text" id="titipSekolah" list="saran-titip-sekolah" autocomplete="off" style="text-transform:uppercase; width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; margin-bottom:10px;">
             <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">No. WhatsApp Orang Tua *</label>
             <input type="tel" id="titipWa" placeholder="08123456789" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; margin-bottom:10px;">
             <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Catatan (opsional, mis. nama penitip)</label>
@@ -2744,6 +2744,9 @@
         // ===== PENDAFTAR TITIPAN =====
         function bukaModalTitipan() {
             if (!sessionAdminKey) { bukaLoginAdmin(); return; }
+            let dl = document.getElementById('saran-titip-sekolah');
+            if (!dl) { dl = document.createElement('datalist'); dl.id = 'saran-titip-sekolah'; document.body.appendChild(dl); }
+            dl.innerHTML = ambilSaran('sekolah_asal').map(v => `<option value="${escAttr(v)}"></option>`).join('');
             ['titipNama', 'titipSekolah', 'titipWa', 'titipCatatan'].forEach(id => { document.getElementById(id).value = ''; });
             document.getElementById('titipJalur').value = 'Jalur Undangan';
             document.getElementById('adminTitipanModal').style.display = 'flex';
@@ -2834,6 +2837,65 @@
             return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         }
 
+        // ===== SARAN ISIAN (AUTOCOMPLETE) DI PANEL ADMIN =====
+        // Diambil dari data pendaftar yang sudah ada, diurutkan dari yang paling sering dipakai.
+        const SARAN_KEYS = ['tempat_lahir', 'alamat_jalan', 'desa', 'kecamatan', 'kabupaten', 'sekolah_asal', 'npsn'];
+        const SARAN_BAWAAN = {
+            tempat_lahir: ['BOJONEGORO'],
+            kabupaten: ['BOJONEGORO', 'KABUPATEN BOJONEGORO']
+        };
+
+        function ambilSaran(key, batas = 60) {
+            const hitung = {};
+            (SARAN_BAWAAN[key] || []).forEach(v => { hitung[v] = (hitung[v] || 0) + 0.5; });
+            adminApplicantCache.forEach(s => {
+                let v = String(s[key] || '').trim();
+                if (!v || v === '-' || /^(\d)\1+$/.test(v)) return;
+                if (UPPERCASE_KEYS.includes(key)) v = v.toUpperCase();
+                hitung[v] = (hitung[v] || 0) + 1;
+            });
+            return Object.keys(hitung).sort((a, b) => hitung[b] - hitung[a] || a.localeCompare(b)).slice(0, batas);
+        }
+
+        function buatDatalistSaran(keys) {
+            return keys.map(k => `<datalist id="saran-${k}">` +
+                ambilSaran(k).map(v => `<option value="${escAttr(v)}"></option>`).join('') + '</datalist>').join('');
+        }
+
+        // Isi otomatis kolom terkait bila masih kosong:
+        // - pilih Sekolah Asal -> NPSN terisi; pilih Desa -> Kecamatan & Kabupaten terisi
+        function pasangIsiOtomatis(container) {
+            const ambil = k => container.querySelector(`[data-key="${k}"]`);
+            const cariPasangan = (kunciKey, nilai, targetKey) => {
+                const n = String(nilai || '').trim().toUpperCase();
+                if (!n) return '';
+                const hitung = {};
+                adminApplicantCache.forEach(s => {
+                    if (String(s[kunciKey] || '').trim().toUpperCase() !== n) return;
+                    const v = String(s[targetKey] || '').trim();
+                    if (v && v !== '-') hitung[v] = (hitung[v] || 0) + 1;
+                });
+                return Object.keys(hitung).sort((a, b) => hitung[b] - hitung[a])[0] || '';
+            };
+            const isiJikaKosong = (targetKey, nilai) => {
+                const el = ambil(targetKey);
+                if (el && !el.value.trim() && nilai) {
+                    el.value = UPPERCASE_KEYS.includes(targetKey) ? nilai.toUpperCase() : nilai;
+                    el.style.background = '#ecfdf5';
+                    setTimeout(() => { el.style.background = ''; }, 1200);
+                }
+            };
+            const sekolah = ambil('sekolah_asal');
+            if (sekolah) sekolah.addEventListener('change', () => isiJikaKosong('npsn', cariPasangan('sekolah_asal', sekolah.value, 'npsn')));
+            const desa = ambil('desa');
+            if (desa) desa.addEventListener('change', () => {
+                isiJikaKosong('kecamatan', cariPasangan('desa', desa.value, 'kecamatan'));
+                isiJikaKosong('kabupaten', cariPasangan('desa', desa.value, 'kabupaten'));
+            });
+            const kec = ambil('kecamatan');
+            if (kec) kec.addEventListener('change', () => isiJikaKosong('kabupaten', cariPasangan('kecamatan', kec.value, 'kabupaten')));
+        }
+
         function bukaModalEdit(rowIndex) {
             if (!sessionAdminKey) { bukaLoginAdmin(); return; }
             const s = adminApplicantCache[rowIndex];
@@ -2868,12 +2930,14 @@
                 } else {
                     const extra = f.digits ? `inputmode="numeric" maxlength="${f.digits}" oninput="this.value=this.value.replace(/[^0-9]/g,'')"` : '';
                     const upStyle = UPPERCASE_KEYS.includes(f.key) ? 'text-transform:uppercase; ' : '';
-                    control = `<input type="${f.type === 'date' ? 'date' : 'text'}" data-key="${f.key}" value="${escAttr(val)}" ${extra} style="${upStyle}${inputStyle}">`;
+                    const listAttr = SARAN_KEYS.includes(f.key) ? `list="saran-${f.key}" autocomplete="off"` : '';
+                    control = `<input type="${f.type === 'date' ? 'date' : 'text'}" data-key="${f.key}" value="${escAttr(val)}" ${extra} ${listAttr} style="${upStyle}${inputStyle}">`;
                 }
                 html += `<div style="${f.wide ? 'grid-column:1/-1;' : ''}"><label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:3px;">${f.label}</label>${control}</div>`;
             });
             html += '</div>';
-            document.getElementById('editFormBody').innerHTML = html;
+            document.getElementById('editFormBody').innerHTML = html + buatDatalistSaran(SARAN_KEYS);
+            pasangIsiOtomatis(document.getElementById('editFormBody'));
             document.getElementById('adminEditModal').style.display = 'block';
         }
 
