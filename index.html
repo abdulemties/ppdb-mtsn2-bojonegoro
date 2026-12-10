@@ -1009,11 +1009,11 @@
                             <p id="bukti-ttd-siswa" class="font-bold underline underline-offset-4 text-slate-900">( ........................................ )</p>
                         </div>
 
-                        <div class="text-center sm:text-left sm:pl-12">
+                       <div class="text-center sm:text-left sm:pl-12">
                             <p id="bukti-tanggal-ttd" class="text-slate-700">Bojonegoro, ......................... 2027</p>
                             <p class="font-medium">Ketua Panitia SPMBM,</p>
                             <div class="h-16 sm:h-20 flex items-center justify-center sm:justify-start">
-                                <img src="ttd-ketua.png" onerror="this.style.display='none';" alt="Tanda Tangan Ketua Panitia" class="h-16 object-contain">
+                                <img id="bukti-ttd-ketua-img" src="ttd-ketua.png?v=2" onerror="this.style.display='none';" alt="Tanda Tangan Ketua Panitia" class="h-16 object-contain">
                             </div>
                             <p id="nama-ketua-panitia" class="font-bold underline underline-offset-4 text-slate-900">Mohammad Supriyanto, S.Pd</p>
                             <p id="nip-ketua-panitia" class="font-bold text-slate-600 mt-0.5">NIP. 19800411 202521 1 008</p>
@@ -3115,7 +3115,27 @@
                 correctLevel: QRCode.CorrectLevel.M
             });
         }
+        function refreshTtdKetuaImage() {
+            const ttdImg = document.getElementById('bukti-ttd-ketua-img');
+            if (!ttdImg) return;
+            ttdImg.style.display = '';
+            ttdImg.src = `ttd-ketua.png?v=${Date.now()}`;
+        }
 
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshTtdKetuaImage();
+            startCountdown();
+            loadDraft();
+            loadSubmittedRecordsFromStorage();
+            syncQuotaFromSpreadsheet();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const scannedQuery = urlParams.get('cek');
+            if (scannedQuery) {
+                switchView('cek-status');
+                simulateStatusLookup(scannedQuery);
+            }
+        });
         window.addEventListener('DOMContentLoaded', () => {
             startCountdown();
             loadDraft();
